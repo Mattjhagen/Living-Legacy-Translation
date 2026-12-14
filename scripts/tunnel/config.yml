@@ -1,0 +1,15 @@
+# Cloudflare Tunnel for the Rooted Apologetics sections.
+#
+# One tunnel, one wildcard hostname: every *.rootedapp.space name reaches the
+# local server on port 8080, which routes by hostname (scripts/serve_sections.py).
+# setup.sh fills in the tunnel name and credentials file.
+tunnel: rooted-apologetics
+credentials-file: /home/USER/.cloudflared/TUNNEL-ID.json
+
+ingress:
+  # Wildcard: catholic, judaism, islam, bahai, apologetics, lds.
+  # llt.rootedapp.space and rootedapp.space have their own DNS records, so the
+  # wildcard does not touch them.
+  - hostname: "*.rootedapp.space"
+    service: http://127.0.0.1:8080
+  - service: http_status:404

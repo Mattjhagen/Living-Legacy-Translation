@@ -1,0 +1,208 @@
+From 301b8649841ef1bc26764c13d56e4d850985f9dd Mon Sep 17 00:00:00 2001
+From: Buffy <noreply@codebuff.com>
+Date: Mon, 14 Dec 2026 04:59:06 +0000
+Subject: [PATCH] Add the Apologetics hub to the home page and main navigation
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Christian apologetics beside the other Abrahamic faiths: a nav link and
+hero button to the faith comparison hub, plus a section that links each
+tradition's library (Catholic, Judaism, Islam, Baháʼí, Latter-day
+Saints) at llt.rootedapp.space.
+
+🤖 Generated with Codebuff
+Co-Authored-By: Codebuff <noreply@codebuff.com>
+---
+ assets/css/style.css | 101 +++++++++++++++++++++++++++++++++++++++++++
+ index.html           |  41 +++++++++++++++++-
+ 2 files changed, 141 insertions(+), 1 deletion(-)
+
+diff --git a/assets/css/style.css b/assets/css/style.css
+index b13fae7..1a8733c 100644
+--- a/assets/css/style.css
++++ b/assets/css/style.css
+@@ -218,3 +218,104 @@ footer {
+   font-size: 0.8rem;
+   margin-top: 0.5rem;
+ }
++
++
++/* Header navigation */
++header nav {
++  display: flex;
++  align-items: center;
++  gap: 1.75rem;
++}
++
++.nav-link {
++  color: var(--color-text-secondary);
++  text-decoration: none;
++  font-family: var(--font-heading);
++  font-size: 0.95rem;
++  font-weight: 600;
++  letter-spacing: 0.01em;
++  transition: color 0.25s ease;
++}
++
++.nav-link:hover { color: var(--color-accent-hover); }
++
++/* Faith comparison section */
++.faith-section {
++  padding: 2rem 0 7rem;
++  border-top: 1px solid var(--color-border);
++}
++
++.faith-section h2 {
++  font-family: var(--font-heading);
++  font-size: clamp(1.9rem, 4vw, 2.8rem);
++  font-weight: 700;
++  letter-spacing: -0.03em;
++  text-align: center;
++  margin: 4rem 0 1rem;
++}
++
++.faith-intro {
++  color: var(--color-text-secondary);
++  max-width: 720px;
++  margin: 0 auto 3rem;
++  text-align: center;
++  font-size: 1.08rem;
++}
++
++.faith-intro a { color: var(--color-accent-hover); }
++
++.faith-grid {
++  display: grid;
++  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
++  gap: 1rem;
++}
++
++.faith-card {
++  display: flex;
++  flex-direction: column;
++  gap: 0.35rem;
++  padding: 1.4rem 1.5rem;
++  background: var(--color-surface);
++  backdrop-filter: blur(12px);
++  -webkit-backdrop-filter: blur(12px);
++  border: 1px solid var(--color-border);
++  border-radius: 20px;
++  text-decoration: none;
++  color: var(--color-text);
++  transition: 0.3s;
++}
++
++.faith-card:hover {
++  background: rgba(255, 255, 255, 0.12);
++  border-color: var(--color-accent);
++  transform: translateY(-4px);
++  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
++}
++
++.faith-name {
++  font-family: var(--font-heading);
++  font-size: 1.15rem;
++  font-weight: 700;
++}
++
++.faith-detail {
++  font-size: 0.9rem;
++  color: var(--color-text-secondary);
++  line-height: 1.5;
++}
++
++@media (max-width: 640px) {
++  header {
++    height: auto;
++    flex-wrap: wrap;
++    gap: 0.75rem;
++    padding: 1.25rem 0;
++  }
++  header nav { gap: 1.1rem; }
++  .nav-link { font-size: 0.9rem; }
++  .container { padding: 0 1.25rem; }
++  .hero { padding: 4rem 0; }
++  .app-btn { min-width: 100%; }
++  .faith-grid { grid-template-columns: 1fr; }
++  .faith-section { padding-bottom: 4rem; }
++}
+diff --git a/index.html b/index.html
+index 2aa1b8e..5b12aa0 100644
+--- a/index.html
++++ b/index.html
+@@ -11,10 +11,11 @@
+     <div class="container">
+         <header>
+             <a href="/" class="logo-container">
+-                <img src="https://rootedapp.space/logo_dark_light.png" alt="Rooted Icon" class="logo-img">
++                <img src="/assets/images/icon-light.png" alt="Rooted Icon" class="logo-img">
+                 <span class="logo-text">Rooted Daily</span>
+             </a>
+             <nav>
++                <a href="https://llt.rootedapp.space/apologetics/explore.html" class="nav-link">Apologetics</a>
+                 <a href="https://plumbline.rootedapp.space" class="nav-link">Plumb Line</a>
+                 <a href="/bible/" class="nav-link">Bible Index</a>
+             </nav>
+@@ -34,6 +35,15 @@
+                     </div>
+                 </a>
+ 
++                <!-- Apologetics Hub -->
++                <a href="https://llt.rootedapp.space/apologetics/explore.html" class="app-btn">
++                    <span style="font-size: 1.5rem;">📜</span>
++                    <div style="text-align: left;">
++                        <span class="btn-text-small">Compare faiths</span>
++                        <span class="btn-text-large">Apologetics</span>
++                    </div>
++                </a>
++
+                 <!-- Google Play -->
+                 <a href="#" class="app-btn">
+                     <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Google Play" class="btn-icon">
+@@ -54,6 +64,33 @@
+             </div>
+         </section>
+ 
++        <section class="faith-section">
++            <h2>Understand other faiths</h2>
++            <p class="faith-intro">Read what each tradition believes from its own holy books, set beside the Bible, with footnotes and sources. Start at the <a href="https://llt.rootedapp.space/apologetics/explore.html">faith comparison hub</a>.</p>
++            <div class="faith-grid">
++                <a class="faith-card" href="https://llt.rootedapp.space/catholic/">
++                    <span class="faith-name">Catholic</span>
++                    <span class="faith-detail">Deuterocanon, Trent, justification, Eucharist</span>
++                </a>
++                <a class="faith-card" href="https://llt.rootedapp.space/judaism/">
++                    <span class="faith-name">Judaism</span>
++                    <span class="faith-detail">Tanakh, Talmud, Isaiah 53, Messiah</span>
++                </a>
++                <a class="faith-card" href="https://llt.rootedapp.space/islam/">
++                    <span class="faith-name">Islam</span>
++                    <span class="faith-detail">Qur'an, Tawrat, Zabur, Injil</span>
++                </a>
++                <a class="faith-card" href="https://llt.rootedapp.space/bahai/">
++                    <span class="faith-name">Baháʼí Faith</span>
++                    <span class="faith-detail">Kitáb-i-Aqdas, the Báb, Bayán</span>
++                </a>
++                <a class="faith-card" href="https://llt.rootedapp.space/lds/">
++                    <span class="faith-name">Latter-day Saints</span>
++                    <span class="faith-detail">Book of Mormon, Godhead, temple</span>
++                </a>
++            </div>
++        </section>
++
+         <footer>
+             <div class="footer-deck-banner">
+                 <a href="/elevenlabs-pitch.html" class="deck-badge-link" title="View ElevenLabs Startup Grant Pitch Deck">
+@@ -69,6 +106,8 @@
+                 <span class="footer-dot">•</span>
+                 <a href="/bible/" class="footer-link">Web Reader</a>
+                 <span class="footer-dot">•</span>
++                <a href="https://llt.rootedapp.space/apologetics/explore.html" class="footer-link">Apologetics</a>
++                <span class="footer-dot">•</span>
+                 <a href="https://plumbline.rootedapp.space" class="footer-link">Plumb Line</a>
+                 <span class="footer-dot">•</span>
+                 <a href="/privacy/" class="footer-link">Privacy Policy</a>
+-- 
+2.43.0
+
