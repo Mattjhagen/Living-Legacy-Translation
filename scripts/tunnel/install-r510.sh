@@ -122,8 +122,15 @@ fi
 TUNNEL_ID=$("$CF" tunnel list 2>/dev/null | awk -v n="$TUNNEL_NAME" '$2==n {print $1}')
 [ -n "$TUNNEL_ID" ] || { say "could not read the tunnel id"; exit 1; }
 
+# A separate file on purpose: ~/.cloudflared/config.yml often belongs to another
+# tunnel on the same box, and overwriting it breaks that tunnel's routes.
+CFG="$HOME/.cloudflared/rooted-apologetics.yml"
+if [ -f "$HOME/.cloudflared/config.yml" ] && ! grep -q "^tunnel: $TUNNEL_NAME$" "$HOME/.cloudflared/config.yml"; then
+  say "leaving ~/.cloudflared/config.yml alone (it belongs to another tunnel)"
+fi
 sed "s|/home/USER/.cloudflared/TUNNEL-ID.json|$HOME/.cloudflared/$TUNNEL_ID.json|; s|^tunnel: .*|tunnel: $TUNNEL_NAME|" \
-  "$REPO_DIR/scripts/tunnel/config.yml" >"$HOME/.cloudflared/config.yml"
+  "$REPO_DIR/scripts/tunnel/config.yml" >"$CFG"
+say "tunnel config written to $CFG"
 
 say "adding the wildcard DNS record for *.rootedapp.space"
 route_out=$("$CF" tunnel route dns --overwrite-dns "$TUNNEL_NAME" "*.rootedapp.space" 2>&1 || true)
@@ -144,9 +151,13 @@ if ! printf '%s\n' "$route_out" | grep -q 'Added CNAME \*\.rootedapp\.space whic
 fi
 
 say "tunnel $TUNNEL_NAME ($TUNNEL_ID) is starting."
-say "To keep it running after logout and reboot:"
+say ""
+say "To keep it running after logout and reboot, install a separate unit"
+say "(do not reuse a cloudflared service that already serves another tunnel):"
 say "  sudo mkdir -p /etc/cloudflared"
-say "  sudo cp $HOME/.cloudflared/$TUNNEL_ID.json $HOME/.cloudflared/config.yml /etc/cloudflared/"
+say "  sudo cp $HOME/.cloudflared/$TUNNEL_ID.json $CFG /etc/cloudflared/"
+say "  sudo cp $REPO_DIR/scripts/tunnel/cloudflared-rooted.service /etc/systemd/system/"
 say "  sudo chown -R root:root /etc/cloudflared && sudo chmod 600 /etc/cloudflared/*.json"
-say "  sudo $CF service install && sudo systemctl enable --now cloudflared"
-exec "$CF" tunnel --no-autoupdate --config "$HOME/.cloudflared/config.yml" run "$TUNNEL_NAME"
+say "  sudo systemctl daemon-reload && sudo systemctl enable --now cloudflared-rooted"
+say "  sudo loginctl enable-linger $USER"
+exec "$CF" tunnel --no-autoupdate --config "$CFG" run "$TUNNEL_NAME"

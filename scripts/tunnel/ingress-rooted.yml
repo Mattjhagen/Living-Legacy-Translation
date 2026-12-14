@@ -1,0 +1,5 @@
+  # Rooted Apologetics sections: the host router on port 8080 picks the
+  # tradition from the subdomain. Put these two lines BEFORE the catch-all
+  # rule (the `- service: http_status:404` at the end of the ingress list).
+  - hostname: "*.rootedapp.space"
+    service: http://127.0.0.1:8080
