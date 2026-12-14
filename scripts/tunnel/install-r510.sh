@@ -126,8 +126,27 @@ sed "s|/home/USER/.cloudflared/TUNNEL-ID.json|$HOME/.cloudflared/$TUNNEL_ID.json
   "$REPO_DIR/scripts/tunnel/config.yml" >"$HOME/.cloudflared/config.yml"
 
 say "adding the wildcard DNS record for *.rootedapp.space"
-"$CF" tunnel route dns --overwrite-dns "$TUNNEL_NAME" "*.rootedapp.space" || true
+route_out=$("$CF" tunnel route dns --overwrite-dns "$TUNNEL_NAME" "*.rootedapp.space" 2>&1 || true)
+printf '%s\n' "$route_out" | sed 's/^/  /'
 
-say "tunnel $TUNNEL_NAME ($TUNNEL_ID) is starting. Keep this process running, or install it as a service:"
-say "  sudo $CF service install"
+# `tunnel route dns` uses the zone from the login certificate. If the account has more
+# than one zone, the record can land in the wrong one (for example
+# *.rootedapp.space.mattjhagen.xyz), and then none of the subdomains resolve.
+if ! printf '%s\n' "$route_out" | grep -q 'Added CNAME \*\.rootedapp\.space which'; then
+  say ""
+  say "WARNING: the DNS record did not land on *.rootedapp.space. The login certificate"
+  say "belongs to another zone. Add the record by hand, or log in again for rootedapp.space:"
+  say "  dashboard: zone rootedapp.space > DNS > add record"
+  say "             CNAME  *  ->  $TUNNEL_ID.cfargotunnel.com  (proxied)"
+  say "  or:        $CF tunnel login      # choose rootedapp.space"
+  say "             $CF tunnel route dns --overwrite-dns $TUNNEL_NAME '*.rootedapp.space'"
+  say "  and delete the record created in the wrong zone."
+fi
+
+say "tunnel $TUNNEL_NAME ($TUNNEL_ID) is starting."
+say "To keep it running after logout and reboot:"
+say "  sudo mkdir -p /etc/cloudflared"
+say "  sudo cp $HOME/.cloudflared/$TUNNEL_ID.json $HOME/.cloudflared/config.yml /etc/cloudflared/"
+say "  sudo chown -R root:root /etc/cloudflared && sudo chmod 600 /etc/cloudflared/*.json"
+say "  sudo $CF service install && sudo systemctl enable --now cloudflared"
 exec "$CF" tunnel --no-autoupdate --config "$HOME/.cloudflared/config.yml" run "$TUNNEL_NAME"
